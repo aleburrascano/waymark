@@ -11,7 +11,7 @@ This repo has an \`okf/\` knowledge bundle describing domain concepts (APIs, dat
 - Before editing a file, call \`find_concept_by_resource\` via the okf MCP server to check if a concept describes it — read it for context first.
 - Use \`list_concepts(type?, tags?)\` to browse, \`read_concept(path)\` for full detail.
 - If the okf MCP server is unavailable, fall back to reading \`okf/\` directly with Read/Grep — and say so explicitly in your response.
-- Do not hand-edit \`verified_commit\` or \`okf/log.md\` — the pre-commit hook manages these automatically.
+- Do not hand-edit \`verified_commit\` or \`okf/log.md\` — the \`okf-staleness-fix\` skill manages these automatically when it finalizes a fix.
 - If a commit is blocked by the OKF staleness pre-commit hook, use the \`okf-staleness-fix\` skill to draft and verify the concept update before recommitting.`;
 
 export function upsertClaudeMdSection(baseDir: string): void {

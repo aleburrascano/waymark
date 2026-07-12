@@ -61,4 +61,18 @@ describe('installPreCommitHook', () => {
     expect(result).toEqual({ status: 'skipped-existing-differs', path: hookPath });
     expect(readFileSync(hookPath, 'utf8')).toBe('#!/bin/sh\necho custom hook\n');
   });
+
+  test('installs into the real git dir when .git is a worktree file', () => {
+    const realGitDir = join(baseDir, 'real-git-dir');
+    mkdirSync(realGitDir, { recursive: true });
+    writeFileSync(join(baseDir, '.git'), `gitdir: ${realGitDir}\n`);
+
+    const result = installPreCommitHook(baseDir);
+
+    expect(result).toEqual({ status: 'installed' });
+    const hookPath = join(realGitDir, 'hooks', 'pre-commit');
+    const mode = statSync(hookPath).mode & 0o777;
+    expect(mode).toBe(0o755);
+    expect(readFileSync(hookPath, 'utf8')).toContain('waymark:pre-commit:');
+  });
 });
