@@ -43,6 +43,20 @@ function resolveHooksDir(baseDir: string): string | null {
     }
     const gitDirPath = match[1].trim();
     const resolvedGitDir = isAbsolute(gitDirPath) ? gitDirPath : join(baseDir, gitDirPath);
+
+    // Worktrees have a `commondir` file in their private gitdir, pointing
+    // (relative to that gitdir) at the repo's common git directory. Git
+    // executes hooks from `<commondir>/hooks`, not `<worktree-gitdir>/hooks`.
+    // Submodules have no `commondir` file, so their own gitdir is correct.
+    const commonDirPath = join(resolvedGitDir, 'commondir');
+    if (existsSync(commonDirPath)) {
+      const commonDirContents = readFileSync(commonDirPath, 'utf8').trim();
+      const resolvedCommonDir = isAbsolute(commonDirContents)
+        ? commonDirContents
+        : join(resolvedGitDir, commonDirContents);
+      return join(resolvedCommonDir, 'hooks');
+    }
+
     return join(resolvedGitDir, 'hooks');
   }
 

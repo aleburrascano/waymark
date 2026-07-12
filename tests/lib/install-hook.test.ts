@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { installPreCommitHook } from '../../src/lib/install-hook.js';
@@ -62,7 +70,7 @@ describe('installPreCommitHook', () => {
     expect(readFileSync(hookPath, 'utf8')).toBe('#!/bin/sh\necho custom hook\n');
   });
 
-  test('installs into the real git dir when .git is a worktree file', () => {
+  test('handles a .git file with no commondir, as in a submodule', () => {
     const realGitDir = join(baseDir, 'real-git-dir');
     mkdirSync(realGitDir, { recursive: true });
     writeFileSync(join(baseDir, '.git'), `gitdir: ${realGitDir}\n`);
@@ -73,6 +81,44 @@ describe('installPreCommitHook', () => {
     const hookPath = join(realGitDir, 'hooks', 'pre-commit');
     const mode = statSync(hookPath).mode & 0o777;
     expect(mode).toBe(0o755);
+    expect(readFileSync(hookPath, 'utf8')).toContain('waymark:pre-commit:');
+  });
+
+  test('installs into the common git dir when .git is a worktree file with a commondir', () => {
+    // Model a real `git worktree add` layout:
+    //   <baseDir>/.git             -> gitdir: <main-repo>/.git/worktrees/wt-branch
+    //   <main-repo>/.git/worktrees/wt-branch/commondir -> ../.. (relative to that gitdir)
+    // Git resolves hooks from <commondir>/hooks, i.e. <main-repo>/.git/hooks,
+    // NOT from the worktree-private gitdir's own hooks/ directory.
+    const mainGitDir = join(baseDir, 'main-repo', '.git');
+    const worktreeGitDir = join(mainGitDir, 'worktrees', 'wt-branch');
+    mkdirSync(worktreeGitDir, { recursive: true });
+    writeFileSync(join(worktreeGitDir, 'commondir'), '../..\n');
+    writeFileSync(join(baseDir, '.git'), `gitdir: ${worktreeGitDir}\n`);
+
+    const result = installPreCommitHook(baseDir);
+
+    expect(result).toEqual({ status: 'installed' });
+    const hookPath = join(mainGitDir, 'hooks', 'pre-commit');
+    const mode = statSync(hookPath).mode & 0o777;
+    expect(mode).toBe(0o755);
+    expect(readFileSync(hookPath, 'utf8')).toContain('waymark:pre-commit:');
+
+    // Ensure the hook did NOT land in the worktree-private gitdir's hooks/.
+    expect(existsSync(join(worktreeGitDir, 'hooks', 'pre-commit'))).toBe(false);
+  });
+
+  test('installs into the common git dir when the worktree commondir is absolute', () => {
+    const mainGitDir = join(baseDir, 'main-repo', '.git');
+    const worktreeGitDir = join(mainGitDir, 'worktrees', 'wt-branch');
+    mkdirSync(worktreeGitDir, { recursive: true });
+    writeFileSync(join(worktreeGitDir, 'commondir'), `${mainGitDir}\n`);
+    writeFileSync(join(baseDir, '.git'), `gitdir: ${worktreeGitDir}\n`);
+
+    const result = installPreCommitHook(baseDir);
+
+    expect(result).toEqual({ status: 'installed' });
+    const hookPath = join(mainGitDir, 'hooks', 'pre-commit');
     expect(readFileSync(hookPath, 'utf8')).toContain('waymark:pre-commit:');
   });
 });
