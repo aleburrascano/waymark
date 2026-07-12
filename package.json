@@ -1,0 +1,34 @@
+{
+  "name": "@aleburrascano/waymark",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "MCP server exposing a codebase's OKF knowledge bundle (okf/) to Claude Code.",
+  "author": "Alessandro Burrascano <aleburrascano123@gmail.com>",
+  "bin": {
+    "waymark": "dist/bin/waymark.js"
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "gray-matter": "^4.0.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^4.1.5"
+  },
+  "keywords": ["mcp", "okf", "claude-code", "knowledge-base"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}
