@@ -15,8 +15,8 @@ describe('installSkill', () => {
     rmSync(baseDir, { recursive: true, force: true });
   });
 
-  test('copies the skill template into .claude/skills/okf-staleness-fix/SKILL.md', () => {
-    installSkill(baseDir);
+  test('copies the okf-staleness-fix template into .claude/skills/', () => {
+    installSkill(baseDir, 'okf-staleness-fix');
 
     const content = readFileSync(
       join(baseDir, '.claude', 'skills', 'okf-staleness-fix', 'SKILL.md'),
@@ -26,12 +26,23 @@ describe('installSkill', () => {
     expect(content).toContain('Use when a git commit is blocked');
   });
 
+  test('copies the okf-bootstrap template into .claude/skills/', () => {
+    installSkill(baseDir, 'okf-bootstrap');
+
+    const content = readFileSync(
+      join(baseDir, '.claude', 'skills', 'okf-bootstrap', 'SKILL.md'),
+      'utf8',
+    );
+    expect(content).toContain('name: okf-bootstrap');
+    expect(content).toContain('Use when the user asks to bootstrap');
+  });
+
   test('overwrites a stale existing copy on re-run', () => {
     const destDir = join(baseDir, '.claude', 'skills', 'okf-staleness-fix');
     mkdirSync(destDir, { recursive: true });
     writeFileSync(join(destDir, 'SKILL.md'), 'stale content');
 
-    installSkill(baseDir);
+    installSkill(baseDir, 'okf-staleness-fix');
 
     expect(readFileSync(join(destDir, 'SKILL.md'), 'utf8')).toContain('name: okf-staleness-fix');
   });
