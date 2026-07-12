@@ -1,6 +1,6 @@
 # waymark
 
-MCP server exposing a codebase's [OKF](https://github.com/GoogleCloudPlatform/knowledge-catalog)
+MCP server exposing a codebase's OKF
 knowledge bundle (`okf/`) to Claude Code — three schema-enforced query
 tools instead of raw `Read`/`Grep` over hand-written docs.
 
