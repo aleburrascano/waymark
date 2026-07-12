@@ -20,8 +20,11 @@ export function runInit(baseDir: string): string[] {
     messages.push(`pre-commit hook: ${hookResult.status}`);
   }
 
-  installSkill(baseDir);
+  installSkill(baseDir, 'okf-staleness-fix');
   messages.push('skill: installed okf-staleness-fix to .claude/skills/');
+
+  installSkill(baseDir, 'okf-bootstrap');
+  messages.push('skill: installed okf-bootstrap to .claude/skills/');
 
   upsertClaudeMdSection(baseDir);
   messages.push('CLAUDE.md: OKF context section up to date');

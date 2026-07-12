@@ -17,7 +17,7 @@ describe('runInit', () => {
     rmSync(baseDir, { recursive: true, force: true });
   });
 
-  test('creates .mcp.json, the pre-commit hook, the skill, and the CLAUDE.md section', () => {
+  test('creates .mcp.json, the pre-commit hook, both skills, and the CLAUDE.md section', () => {
     const messages = runInit(baseDir);
 
     expect(JSON.parse(readFileSync(join(baseDir, '.mcp.json'), 'utf8'))).toEqual({
@@ -25,11 +25,13 @@ describe('runInit', () => {
     });
     expect(existsSync(join(baseDir, '.git', 'hooks', 'pre-commit'))).toBe(true);
     expect(existsSync(join(baseDir, '.claude', 'skills', 'okf-staleness-fix', 'SKILL.md'))).toBe(true);
+    expect(existsSync(join(baseDir, '.claude', 'skills', 'okf-bootstrap', 'SKILL.md'))).toBe(true);
     expect(readFileSync(join(baseDir, 'CLAUDE.md'), 'utf8')).toContain('## OKF context');
     expect(messages).toEqual([
       '.mcp.json: created',
       'pre-commit hook: installed',
       'skill: installed okf-staleness-fix to .claude/skills/',
+      'skill: installed okf-bootstrap to .claude/skills/',
       'CLAUDE.md: OKF context section up to date',
     ]);
   });
@@ -42,6 +44,7 @@ describe('runInit', () => {
       '.mcp.json: already-configured',
       'pre-commit hook: already-installed',
       'skill: installed okf-staleness-fix to .claude/skills/',
+      'skill: installed okf-bootstrap to .claude/skills/',
       'CLAUDE.md: OKF context section up to date',
     ]);
   });
