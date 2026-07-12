@@ -8,10 +8,11 @@
     "waymark": "dist/bin/waymark.js"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "templates/"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-templates.mjs",
     "prepublishOnly": "npm run build",
     "check": "tsc --noEmit",
     "test": "vitest run",
